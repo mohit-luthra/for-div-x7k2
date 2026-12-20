@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mood refill</title>
+<meta name="claude:search" content="A playful pixel-art mood refill page styled like a video game health bar. The reader taps empty pixel hearts to fill them, each heart revealing a short sweet reason, over a drifting pixel sunset sky. When the bar is full a level-up screen shows a love letter. Like a Minecraft health bar turned into a love note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3a1d2e;--cream:#fff8ee}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "Courier Prime",monospace;overflow:hidden;-webkit-tap-highlight-color:transparent;
+background:linear-gradient(#ffd6a5 0 16%,#ffc6a8 16% 32%,#ffb5b5 32% 48%,#f8a5c2 48% 64%,#d9a7e0 64% 80%,#b8a9f0 80%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.sun{position:absolute;left:50%;bottom:22%;width:160px;transform:translateX(-50%);image-rendering:pixelated;animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(1.08) drop-shadow(0 0 18px #fff3b0)}}
+.cloud{position:absolute;image-rendering:pixelated;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(calc(100vw + 220px))}}
+.hill{position:absolute;bottom:0;left:0;width:100%;height:20%;background:#7a5fa8;clip-path:polygon(0 40%,8% 40%,8% 20%,20% 20%,20% 35%,34% 35%,34% 10%,48% 10%,48% 30%,62% 30%,62% 15%,78% 15%,78% 32%,90% 32%,90% 22%,100% 22%,100% 100%,0 100%)}
+main{position:relative;z-index:2;height:100%;display:grid;place-items:center;padding:18px}
+.panel{background:rgba(30,16,40,.82);color:#fff;border:4px solid #fff;box-shadow:0 0 0 4px var(--ink),8px 8px 0 4px rgba(58,29,46,.35);padding:26px 22px;width:min(460px,100%);text-align:center}
+h1{font:600 24px/1.2 "Pixelify Sans",sans-serif;margin:0 0 4px}
+.sub{margin:0 0 18px;opacity:.8;font-size:15px}
+.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:330px;margin:0 auto}
+.bar button{background:none;border:0;padding:4px;cursor:pointer;transition:transform .15s}
+.bar button:hover{transform:scale(1.12)}
+.bar button:focus-visible{outline:3px solid #ffd166}
+.bar img{width:100%;image-rendering:pixelated;display:block}
+.bar .full img{animation:fill .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes fill{from{transform:scale(.4)}}
+.bar .wobble img{animation:wob .5s infinite}
+@keyframes wob{25%{transform:translateY(-3px)}75%{transform:translateY(2px)}}
+#reason{min-height:52px;margin:18px 0 6px;font-size:15px;color:#ffe3ec}
+.meter{font:14px "Pixelify Sans",sans-serif;opacity:.75}
+.letter{display:none;text-align:left;background:var(--cream);color:var(--ink);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:26px 24px;width:min(440px,100%)}
+.letter.show{display:block;animation:up .7s cubic-bezier(.2,1.3,.4,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.lv{font:600 20px "Pixelify Sans",sans-serif;text-align:center;color:#e8344e;margin:0 0 14px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.letter p{margin:0 0 12px}.sign{text-align:right}
+.xp{position:fixed;font:600 16px "Pixelify Sans",sans-serif;color:#ffd166;pointer-events:none;z-index:9;animation:xp 1s ease-out forwards;text-shadow:2px 2px 0 #3a1d2e}
+@keyframes xp{to{transform:translateY(-60px);opacity:0}}
+.float{position:absolute;bottom:-50px;image-rendering:pixelated;animation:rise linear forwards}
+@keyframes rise{0%{transform:translate(0,0)}50%{transform:translate(var(--dx),-55vh) rotate(6deg)}100%{transform:translate(0,-120vh) rotate(-6deg);opacity:.2}}
+.bit{position:fixed;image-rendering:pixelated;pointer-events:none;z-index:9;animation:burst 1.4s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+</style>
+<div id="sky"><img class="sun" id="sun" alt=""><div class="hill"></div></div>
+<main>
+  <div class="panel" id="game">
+    <h1>Div's mood bar is low</h1>
+    <p class="sub">Tap each heart to refill it</p>
+    <div class="bar" id="bar"></div>
+    <div id="reason">Go on, tap the first one.</div>
+    <div class="meter" id="meter">HP 0 / 10</div>
+  </div>
+  <div class="letter" id="letter">
+    <div class="lv">MOOD FULLY RESTORED</div>
+    <p>Dear Div,</p>
+    <p>Ten hearts, and honestly I could have made a hundred. You make ordinary days feel like the good level of the game.</p>
+    <p>Whenever your bar runs low, open this again. I'll be right here refilling it, in person as soon as I can.</p>
+    <p class="sign">Your player two,<br>Mohit &lt;3</p>
+  </div>
+</main>
+<script>
+{
+  const P=[".XX.XX.","XRRXRRX","XRWRRRX","XRRRRRX",".XRRRX.","..XRX..","...X..."];
+  const svg=(rows,map,vb)=>{let s="";rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(map[c])s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${map[c]}"/>`}));return "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" shape-rendering="crispEdges">${s}</svg>`)};
+  const full=svg(P,{X:"#2a0a12",R:"#e8344e",W:"#ffd1dc"},"0 0 7 7");
+  const empty=svg(P,{X:"#2a0a12",R:"#4a2a3a",W:"#5c3a4c"},"0 0 7 7");
+  const SUN=["...XXXX...",".XXXXXXXX.","XXXXXXXXXX","XXXXXXXXXX","XXXXXXXXXX"];
+  document.getElementById("sun").src=svg(SUN,{X:"#fff1a8"},"0 0 10 5");
+  const C=["...XXX.......",".XXXXXXX.XX..","XXXXXXXXXXXXX"];
+  const cloud=svg(C,{X:"#fff"},"0 0 13 3");
+  const sky=document.getElementById("sky");
+  [[6,70],[18,110],[34,85],[12,140]].forEach(([t,d],i)=>{const c=document.createElement("img");c.src=cloud;c.className="cloud";c.style.cssText=`top:${t}%;width:${110+i*35}px;opacity:${.6+i*.1};animation-duration:${d}s;animation-delay:-${i*30}s`;sky.append(c)});
+
+  const reasons=["+1 for your laugh, my favourite sound in the world","+1 for being terrifyingly good at making me happy","+1 for your good morning texts","+1 because you're cute when you're sleepy","+1 for putting up with my data nerd talk","+1 for the bouquet you made me","+1 for being my favourite notification","+1 for how calm everything feels when you're around","+1 because time flies with you","+1 just for being you, Div"];
+  const H=[full,svg(P,{X:"#8a2846",R:"#ff8fab",W:"#fff"},"0 0 7 7"),svg(P,{X:"#c0567a",R:"#ffb3c6",W:"#fff"},"0 0 7 7")];
+  const balloon=()=>{const h=document.createElement("img");h.src=H[Math.random()*3|0];h.className="float";const s=16+Math.random()*30;h.style.cssText=`left:${Math.random()*96}%;width:${s}px;animation-duration:${6+Math.random()*6}s;--dx:${(Math.random()-.5)*90}px`;sky.append(h);setTimeout(()=>h.remove(),13000)};
+  const burst=(cx,cy,k)=>{for(let i=0;i<k;i++){const b=document.createElement("img");b.src=H[i%3];b.className="bit";const s=12+Math.random()*22,a=Math.random()*Math.PI*2,d=120+Math.random()*260;b.style.cssText=`left:${cx-s/2}px;top:${cy-s/2}px;width:${s}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-80}px;--r:${(Math.random()-.5)*90}deg`;document.body.append(b);setTimeout(()=>b.remove(),1500)}};
+  const celebrate=()=>{
+    const r=bar.getBoundingClientRect();
+    setTimeout(()=>burst(r.left+r.width/2,r.top+r.height/2,60),500);
+    for(let i=0;i<40;i++)setTimeout(balloon,i*80);
+    setTimeout(()=>{document.getElementById("game").style.display="none";document.getElementById("letter").classList.add("show");burst(innerWidth/2,innerHeight/2,30);setInterval(balloon,600)},1500);
+  };
+  const bar=document.getElementById("bar"),reason=document.getElementById("reason"),meter=document.getElementById("meter");
+  let hp=0;
+  bar.innerHTML=reasons.map((_,i)=>`<button aria-label="Heart ${i+1}" data-i="${i}"><img src="${empty}" alt=""></button>`).join("");
+  const btns=[...bar.children];
+  const mark=()=>btns.forEach((b,i)=>b.classList.toggle("wobble",i===hp));
+  mark();
+  bar.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    const i=+b.dataset.i;
+    if(i!==hp){reason.textContent=i<hp?"That one's already full :)":"In order, silly. Start from the left.";return}
+    b.classList.add("full");b.querySelector("img").src=full;
+    reason.textContent=reasons[i];hp++;meter.textContent=`HP ${hp} / 10`;mark();
+    const r=b.getBoundingClientRect(),x=document.createElement("div");x.className="xp";x.textContent="+1 HP";x.style.left=r.left+"px";x.style.top=r.top-10+"px";document.body.append(x);setTimeout(()=>x.remove(),1000);
+    if(hp===10)celebrate();
+  });
+}
+</script>
+</body>
+</html>
