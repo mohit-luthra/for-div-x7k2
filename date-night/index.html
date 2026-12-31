@@ -309,7 +309,8 @@ const BASE={herLeanX:0,himLeanX:0,herLean:-.12,herHeadX:.03,herHeadY:.14,herHead
 const BASE0={...BASE},CUD={herLean:-.27,herHeadX:.08,herHeadY:.04,herHeadZ:-.5,himLean:.1,himHeadX:.06,himHeadY:-.1,himHeadZ:.38};
 const P={...BASE},T={...BASE};
 const set=o=>Object.assign(T,o),resetAll=()=>Object.assign(T,BASE);
-let busy=false;const seq=steps=>{if(busy)return;busy=true;let d=0;steps.forEach(([w,fn])=>{d+=w;setTimeout(fn,d)});setTimeout(()=>busy=false,d+250)};
+let busy=false,timers=[];const clearSeq=()=>{timers.forEach(clearTimeout);timers=[];busy=false};
+const seq=(steps,user)=>{if(busy&&!user)return;if(user){clearSeq();resetAll();exReset();laughUntil=0;humUntil=0}busy=true;let d=0;steps.forEach(([w,fn])=>{d+=w;timers.push(setTimeout(fn,d))});timers.push(setTimeout(()=>busy=false,d+250))};
 const DEF0={her:{e:"R",m:"smile",b:1},him:{e:"L",m:"smile",b:0}},DEF={her:{...DEF0.her},him:{...DEF0.him}};
 const EX={her:{...DEF.her},him:{...DEF.him}};
 const ex=(who,o)=>Object.assign(EX[who],o),exReset=()=>{Object.assign(EX.her,DEF.her);Object.assign(EX.him,DEF.him)};
@@ -356,7 +357,7 @@ const nextCap=()=>{typeCap(lines[li++%lines.length])};
 // ---------- interactions ----------
 let driving=false,speed=0,started=false,t=0;
 const headWorld=p=>{const v=new THREE.Vector3();p.hm.getWorldPosition(v);return v};
-$("cuddle").onclick=e=>{if(busy)return;cuddle=!cuddle;
+$("cuddle").onclick=e=>{clearSeq();cuddle=!cuddle;
   if(cuddle){Object.assign(BASE,CUD);Object.assign(DEF.her,{e:"h",m:"soft",b:2});Object.assign(DEF.him,{e:"L",m:"smile",b:1})}
   else{Object.keys(CUD).forEach(k=>BASE[k]=BASE0[k]);Object.assign(DEF.her,DEF0.her);Object.assign(DEF.him,DEF0.him)}
   resetAll();exReset();e.target.textContent=cuddle?"Sit up":"Cuddle";
@@ -368,17 +369,16 @@ const placeCups=on=>{if(on){car.add(herCup);herCup.position.set(-.55,.95,1.8);ca
 const setHold=on=>{holding=on;placeCups(on);if(on)Object.assign(BASE,HOLD);else Object.keys(HOLD).forEach(k=>BASE[k]=BASE0[k]);resetAll();$("hold").textContent=on?"Let go":"Hold hands"};
 const freeHands=()=>{if(holding)setHold(false)};
 const handPos=()=>{const p=new THREE.Vector3();her.L.hand.getWorldPosition(p);return p};
-$("hold").onclick=()=>{if(busy)return;setHold(!holding);if(holding){A?.chime();setTimeout(()=>burst(handPos().add(new THREE.Vector3(0,.3,0)),8),700);ex("her",{e:"R",m:"smile",b:2});ex("him",{e:"L",m:"smile",b:1});setTimeout(exReset,2500)}typeCap(holding?"Coffees on the dashboard, your hand in mine":"Okay, coffee time again")};
-$("handkiss").onclick=()=>{if(busy)return;const go=()=>seq([[0,()=>{set({herLx:-1.76,herLz:.66,himRx:-1.71,himRz:.36,himHeadY:-.3,himHeadX:.6,himLean:.1,himLeanX:.3,herHeadY:.35});ex("him",{e:"x",m:"pout"});ex("her",{e:"R",m:"smile",b:2})}],
+$("hold").onclick=()=>{clearSeq();setHold(!holding);if(holding){A?.chime();setTimeout(()=>burst(handPos().add(new THREE.Vector3(0,.3,0)),8),700);ex("her",{e:"R",m:"smile",b:2});ex("him",{e:"L",m:"smile",b:1});setTimeout(exReset,2500)}typeCap(holding?"Coffees on the dashboard, your hand in mine":"Okay, coffee time again")};
+$("handkiss").onclick=()=>{clearSeq();const go=()=>seq([[0,()=>{set({herLx:-1.76,herLz:.66,himRx:-1.71,himRz:.36,himHeadY:-.3,himHeadX:.6,himLean:.1,himLeanX:.3,herHeadY:.35});ex("him",{e:"x",m:"pout"});ex("her",{e:"R",m:"smile",b:2})}],
   [1000,()=>{A?.kiss();burst(handPos().add(new THREE.Vector3(0,.3,0)),18);ex("her",{e:"h",m:"laugh",b:2});typeCap("A little hand kiss, just because")}],
-  [1400,()=>{resetAll();ex("him",{e:"L",m:"smile",b:1})}],[1200,exReset]]);
-  if(!holding){setHold(true);setTimeout(go,1000)}else go()};
+  [1400,()=>{resetAll();ex("him",{e:"L",m:"smile",b:1})}],[1200,exReset]],true);
+  if(!holding){setHold(true);busy=true;timers.push(setTimeout(go,600))}else go()};
 $("sip").onclick=()=>seq([[0,()=>{freeHands();set({herLx:-2.25,herLz:-.08,herHeadX:-.12,himRx:-2.25,himRz:.08,himLx:-1.95,himLz:-.3,himHeadX:-.12});ex("her",{e:"x",m:"pout"});ex("him",{e:"x",m:"pout"})}],
-  [1800,()=>{resetAll();ex("her",{e:"h",m:"laugh"});ex("him",{e:"h",m:"laugh"});steamBoost=2.6;A?.chime();typeCap("Your Americano, my Cafe Mocha. You're what makes it warm")}],[1600,exReset]]);
+  [1800,()=>{resetAll();ex("her",{e:"h",m:"laugh"});ex("him",{e:"h",m:"laugh"});steamBoost=2.6;A?.chime();typeCap("Your Americano, my Cafe Mocha. You're what makes it warm")}],[1600,exReset]],true);
 $("cheers").onclick=()=>seq([[0,()=>{freeHands();set({herLx:-1.55,herLz:.42,himRx:-1.55,himRz:-.38,himLx:-1.3,himLz:-.2,herHeadY:.3,himHeadY:-.3})}],
-  [650,()=>{A?.clink();const p=new THREE.Vector3();herCup.getWorldPosition(p);p.y+=.5;burst(p,16);ex("her",{e:"h",m:"laugh"});ex("him",{e:"h",m:"laugh"});typeCap("Cheers to tonight")}],[900,resetAll],[900,exReset]]);
-const jokes=["You: 'I'm not hungry.' Also you: finishes my fries","You driving, me navigating, both of us lost again","That one song we've replayed 47 times this week","'Five more minutes' in the car. It's been an hour"];
-$("laugh").onclick=()=>seq([[0,()=>{laughUntil=t+2.8;set({herHeadX:-.15,himHeadX:-.15});A?.giggle();typeCap(jokes[Math.random()*jokes.length|0])}],[2900,()=>{resetAll();exReset()}]]);
+  [650,()=>{A?.clink();const p=new THREE.Vector3();herCup.getWorldPosition(p);p.y+=.5;burst(p,16);ex("her",{e:"h",m:"laugh"});ex("him",{e:"h",m:"laugh"});typeCap("Cheers to tonight")}],[900,resetAll],[900,exReset]],true);
+$("laugh").onclick=()=>seq([[0,()=>{laughUntil=t+2.8;set({herHeadX:-.15,himHeadX:-.15});A?.giggle();clearTimeout(capT);capEl.textContent=""}],[2900,()=>{resetAll();exReset()}]],true);
 $("drive").onclick=e=>{driving=!driving;e.target.textContent=driving?"Park":"Drive";headL.forEach(s=>s.intensity=driving?60:0);headMat.emissiveIntensity=driving?2.2:.9;typeCap(driving?"You drive, I'm in charge of snacks and songs":"Parked under the fairy lights again")};
 $("cam").onclick=()=>{cv_i=(cv_i+1)%camViews.length;goCam(cv_i)};
 $("wish").onclick=()=>{for(let i=0;i<3;i++)setTimeout(shoot,i*280);A?.chime();ex("her",{e:"c"});ex("him",{e:"c"});setTimeout(exReset,2500);typeCap(["Wish: more nights like this one","Wish: a road trip to the mountains, just us","Wish: another coffee date soon"][Math.random()*3|0])};
