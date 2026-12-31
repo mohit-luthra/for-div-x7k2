@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Date night</title>
-<meta name="claude:search" content="A 3D voxel-art date night scene. Two blocky characters sit together in a silver car parked under trees strung with warm fairy lights at night, her head resting on his shoulder, each holding a green and white takeaway coffee cup, with steam, fireflies and shooting stars. The viewer can rotate the camera, make them clink cups, hold hands, kiss her hand, cuddle, go for a night drive, make a wish and read a love note, with a soft synthesized romantic tune. Like a cozy Minecraft-style diorama love letter.">
+<meta name="claude:search" content="A 3D voxel-art New Year's Eve date night scene with fireworks that spell Happy New Year 2027 in the sky. Two blocky characters sit together in a silver car parked under trees strung with warm fairy lights at night, her head resting on his shoulder, each holding a green and white takeaway coffee cup, with steam, fireflies and shooting stars. The viewer can rotate the camera, make them clink cups, hold hands, kiss her hand, cuddle, go for a night drive, make a wish and read a love note, with a soft synthesized romantic tune. Like a cozy Minecraft-style diorama love letter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Courier+Prime&family=Poiret+One&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,8 @@ button:focus-visible{outline:3px dashed #fff;outline-offset:3px}
 .ctrl{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(640px,100vw);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;z-index:3;padding:0 8px}
 .ctrl button{font-size:13px;line-height:1.1;padding:6px 3px}
 #hold,#handkiss,#cuddle{background:var(--pink)}
+#surprise{background:linear-gradient(135deg,#ffd27a,#ff8fab);animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:3px 3px 0 #000a,0 0 18px #ffd27a}}
 .screen{position:fixed;inset:0;display:grid;place-items:center;z-index:6;padding:18px;background:radial-gradient(#0d0b2688,#07061ae0)}
 .box{background:#120f2ef2;border:4px solid #fff;box-shadow:0 0 0 4px #000,8px 8px 0 4px #0008;padding:26px 22px;width:min(420px,100%);text-align:center}
 h1{font:600 28px/1.15 "Pixelify Sans",sans-serif;margin:0 0 8px}
@@ -41,25 +43,26 @@ h1{font:600 28px/1.15 "Pixelify Sans",sans-serif;margin:0 0 8px}
 </style>
 <canvas id="c"></canvas>
 <div class="top">
-  <div class="tag">Date night<small>Div + Mohit</small></div>
+  <div class="tag">New Year's date night<small>Div + Mohit</small></div>
   <button id="snd" class="hide">Sound on</button>
 </div>
 <div id="cap"></div>
 <div class="ctrl hide" id="ctrl">
   <button id="cuddle">Cuddle</button><button id="hold">Hold hands</button><button id="handkiss">Hand kiss</button><button id="sip">Sip</button><button id="cheers">Cheers</button>
-  <button id="laugh">Laugh</button><button id="drive">Drive</button><button id="cam">Camera</button><button id="wish">Wish</button><button id="note">Note</button>
+  <button id="laugh">Laugh</button><button id="drive">Drive</button><button id="cam">Camera</button><button id="surprise">Surprise!</button><button id="note">Note</button>
 </div>
 <div class="screen" id="start"><div class="box">
-  <h1>Div, it's date night.</h1>
-  <p>Coffee's ready, the fairy lights are on, and your seat is warm. Turn your sound up.</p>
+  <h1>Happy New Year, Div!</h1>
+  <p>We're in different cities tonight, so I made us a little coffee date anyway. Turn your sound up.</p>
   <button id="go" disabled>Loading...</button>
   <div id="load">Drag to look around once you're in</div>
 </div></div>
 <div class="screen hide" id="letter"><div class="box letter">
   <p>Dear Div,</p>
-  <p>This is us. Two coffees from Meltado, your head on my shoulder, fairy lights outside, and nowhere else I'd rather be.</p>
-  <p>It doesn't matter if you're driving us somewhere or we're just parked and talking, every little date with you becomes my favourite memory.</p>
-  <p>Thank you for tonight. Can't wait for the next coffee run.</p>
+  <p>Happy New Year!</p>
+  <p>I'm in my hometown and you're in Delhi tonight, so I built us a little date to share anyway. Your Americano, my Cafe Mocha, fairy lights, and a sky full of fireworks.</p>
+  <p>2026 gave me a lot of good things, and our coffee dates are right at the top of that list. Thank you for every laugh and every long drive.</p>
+  <p>Here's to a 2027 full of good coffee, late-night drives and lots of laughing. Can't wait for our first coffee run of the year.</p>
   <p class="sign">Your favourite co-passenger,<br>Mohit &lt;3</p>
   <p style="text-align:center;margin:16px 0 0"><button id="close">Back to us</button></p>
 </div></div>
@@ -79,7 +82,7 @@ import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 
 const $=id=>document.getElementById(id);
-try{await Promise.race([Promise.all([document.fonts.load('400 80px "Poiret One"'),document.fonts.load('700 60px "Caveat"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+try{await Promise.race([Promise.all([document.fonts.load('400 80px "Poiret One"'),document.fonts.load('700 60px "Caveat"'),document.fonts.load('600 64px "Pixelify Sans"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
 
 // ---------- texture helpers ----------
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -184,7 +187,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2("#0b0a24",.018);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,600);
-const controls=new OrbitControls(camera,cv);controls.enableDamping=true;controls.dampingFactor=.06;controls.enablePan=false;controls.minDistance=3;controls.maxDistance=22;controls.maxPolarAngle=Math.PI*.52;controls.target.set(0,1.4,.3);
+const controls=new OrbitControls(camera,cv);controls.enableDamping=true;controls.dampingFactor=.06;controls.enablePan=false;controls.minDistance=3;controls.maxDistance=60;controls.maxPolarAngle=Math.PI*.52;controls.target.set(0,1.4,.3);
 
 // sky
 const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{},
@@ -279,7 +282,7 @@ for(let z=-60;z<60;z+=20){const w=box(1,6,20,{all:wallT});w.position.set(11,1.3,
 const winT=(lit)=>fill(16,32,(x,y)=>(x%4===1||x%4===2)&&(y%4===1||y%4===2)?(Math.random()<lit?jit("#ffcf7a",20):"#141428"):"#0e0e1e");
 for(let z=-60;z<60;z+=14){const h=rnd(10,22),b=box(8,h,10,{all:winT(.35)},{emissive:"#ffffff",emissiveIntensity:.0});b.material.forEach(m=>{m.emissiveMap=m.map;m.emissive=new THREE.Color("#ffffff");m.emissiveIntensity=.55});b.position.set(-22,h/2-1.6,0);addItem(b,z);
   const b2=box(9,h*.8,10,{all:winT(.3)});b2.material.forEach(m=>{m.emissiveMap=m.map;m.emissive=new THREE.Color("#fff");m.emissiveIntensity=.5});b2.position.set(24,h*.4-1.6,0);addItem(b2,z+7)}
-for(let z=-60;z<60;z+=30){const p=new THREE.Group();const pole=box(.2,6,.2,{all:"#30303a"});pole.position.y=1.3;p.add(pole);const arm=box(1.4,.15,.15,{all:"#30303a"});arm.position.set(-.6,4.3,0);p.add(arm);const lamp=new THREE.Mesh(new THREE.BoxGeometry(.5,.15,.3),new THREE.MeshStandardMaterial({color:"#fff",emissive:"#ffd18a",emissiveIntensity:5}));lamp.position.set(-1.2,4.2,0);p.add(lamp);p.position.x=7.5;addItem(p,z)}
+for(let z=-60;z<60;z+=30){const p=new THREE.Group();const pole=box(.2,6,.2,{all:"#30303a"});pole.position.y=1.3;p.add(pole);const arm=box(1.4,.15,.15,{all:"#30303a"});arm.position.set(-.6,4.3,0);p.add(arm);const lamp=new THREE.Mesh(new THREE.BoxGeometry(.5,.15,.3),new THREE.MeshStandardMaterial({color:"#fff",emissive:"#ffd18a",emissiveIntensity:1.8}));lamp.position.set(-1.2,4.2,0);p.add(lamp);p.position.x=7.5;addItem(p,z)}
 
 // fireflies
 const FF=60,ffPos=new Float32Array(FF*3),ffSeed=[];for(let i=0;i<FF;i++){ffSeed.push([rnd(-10,10),rnd(-.5,4),rnd(-12,14),rnd(0,9)])}
@@ -298,6 +301,39 @@ const hearts=[];const burst=(p,n=14)=>{for(let i=0;i<n;i++){const s=new THREE.Sp
 // shooting stars
 const shoots=[];const shoot=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(14,.35),new THREE.MeshBasicMaterial({map:(()=>{const c=canvas(128,4),g=c.getContext("2d"),gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,128,4);return mkTex(c,false)})(),transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
   m.position.set(rnd(-60,60),rnd(70,110),-160);m.rotation.z=-.45;scene.add(m);shoots.push({m,life:0})};
+
+// ---------- fireworks ----------
+const FWN=7000,fwPos=new Float32Array(FWN*3).fill(-999),fwCol=new Float32Array(FWN*3);
+const fv=new Float32Array(FWN*3),fl=new Float32Array(FWN),fm=new Float32Array(FWN),fb=new Float32Array(FWN*3),ft=new Float32Array(FWN*3),fk=new Uint8Array(FWN);
+const fwGeo=new THREE.BufferGeometry();fwGeo.setAttribute("position",new THREE.BufferAttribute(fwPos,3));fwGeo.setAttribute("color",new THREE.BufferAttribute(fwCol,3));
+const fwPts=new THREE.Points(fwGeo,new THREE.PointsMaterial({size:.6,map:dot,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));fwPts.frustumCulled=false;scene.add(fwPts);
+let fwi=0;const spawnP=(k,x,y,z,vx,vy,vz,life,c)=>{const i=fwi;fwi=(fwi+1)%FWN;fk[i]=k;const j=i*3;fwPos[j]=x;fwPos[j+1]=y;fwPos[j+2]=z;fv[j]=vx;fv[j+1]=vy;fv[j+2]=vz;fl[i]=0;fm[i]=life;fb[j]=c.r;fb[j+1]=c.g;fb[j+2]=c.b;return i};
+const PAL=["#ffd27a","#ff6b9a","#7fd3ff","#b388ff","#9effa8","#ffffff","#ff9a4a"].map(h=>new THREE.Color(h));
+const GOLD=new THREE.Color("#ffd27a"),PINK=new THREE.Color("#ff5c8d"),WHITE=new THREE.Color("#ffffff");
+const rockets=[];
+const launch=(x,z,h,o={})=>{rockets.push({x,y:-1,z,h,v:o.v||28,c:o.c||PAL[Math.random()*PAL.length|0],n:o.n||220,text:o.text,quiet:o.quiet});if(!o.quiet)A?.whistle()};
+const textTargets=(width)=>{const W=640,H=270,c=canvas(W,H),g=c.getContext("2d");g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";
+  g.font='600 66px "Pixelify Sans", sans-serif';g.fillText("HAPPY NEW YEAR",W/2,62);g.font='600 128px "Pixelify Sans", sans-serif';g.fillText("2027",W/2,192);
+  const d=g.getImageData(0,0,W,H).data,pts=[];for(let y=0;y<H;y+=5)for(let x=0;x<W;x+=5)if(d[(y*W+x)*4+3]>120)pts.push([(x-W/2)/W*width,(H/2-y)/W*width,y<125?0:1]);return pts};
+const explode=r=>{
+  if(r.text){const d=camera.position.distanceTo(new THREE.Vector3(r.x,r.y,r.z)),visW=2*d*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect;
+    textTargets(Math.min(34,visW*.9)).forEach(([px,py,line])=>{const u=Math.random()*2-1,th=Math.random()*6.283,s=Math.sqrt(1-u*u),sp=6+Math.random()*8;
+      const i=spawnP(2,r.x,r.y,r.z,s*Math.cos(th)*sp,u*sp,s*Math.sin(th)*sp,8.5,Math.random()<.12?WHITE:line?PINK:GOLD);ft[i*3]=r.x+px;ft[i*3+1]=r.y+py;ft[i*3+2]=r.z});
+    for(let i=0;i<320;i++){const u=Math.random()*2-1,th=Math.random()*6.283,s=Math.sqrt(1-u*u),sp=16*(0.7+Math.random()*.4);spawnP(1,r.x,r.y,r.z,s*Math.cos(th)*sp,u*sp,s*Math.sin(th)*sp,2.2+Math.random(),Math.random()<.5?GOLD:PINK)}
+    A?.boom(1.3,true);return}
+  const c2=PAL[Math.random()*PAL.length|0];for(let i=0;i<r.n;i++){const u=Math.random()*2-1,th=Math.random()*6.283,s=Math.sqrt(1-u*u),sp=11*(0.75+Math.random()*.35);spawnP(1,r.x,r.y,r.z,s*Math.cos(th)*sp,u*sp,s*Math.sin(th)*sp,1.5+Math.random(),Math.random()<.25?c2:r.c)}
+  A?.boom(r.quiet?.3:1,false)};
+const updFW=dt=>{
+  for(let n=rockets.length-1;n>=0;n--){const r=rockets[n];r.y+=r.v*dt;spawnP(3,r.x+(Math.random()-.5)*.2,r.y,r.z,(Math.random()-.5)*.6,-1.5,(Math.random()-.5)*.6,.5,r.text?GOLD:PAL[6]);if(r.y>=r.h){rockets.splice(n,1);explode(r)}}
+  for(let i=0;i<FWN;i++){const k=fk[i];if(!k)continue;fl[i]+=dt;const L=fl[i]/fm[i],j=i*3;
+    if(L>=1){fk[i]=0;fwPos[j+1]=-999;fwCol[j]=fwCol[j+1]=fwCol[j+2]=0;continue}
+    let a;
+    if(k===2){const t0=fl[i];if(t0<.3){fwPos[j]+=fv[j]*dt;fwPos[j+1]+=fv[j+1]*dt;fwPos[j+2]+=fv[j+2]*dt;a=1}
+      else if(t0<6.3){const s=Math.min(1,dt*3);fwPos[j]+=(ft[j]-fwPos[j])*s;fwPos[j+1]+=(ft[j+1]-fwPos[j+1])*s;fwPos[j+2]+=(ft[j+2]-fwPos[j+2])*s;a=.8+.2*Math.sin(t*18+i)}
+      else{fwPos[j+1]-=dt*(t0-6.3)*3;a=1-(t0-6.3)/(fm[i]-6.3)}}
+    else{const gr=k===3?0:5.5;fv[j]*=.985;fv[j+1]=fv[j+1]*.985-gr*dt;fv[j+2]*=.985;fwPos[j]+=fv[j]*dt;fwPos[j+1]+=fv[j+1]*dt;fwPos[j+2]+=fv[j+2]*dt;a=(1-L)*(k===3?.6:1);if(k===1&&L>.55&&Math.random()<.5)a*=.25}
+    fwCol[j]=fb[j]*a*1.6;fwCol[j+1]=fb[j+1]*a*1.6;fwCol[j+2]=fb[j+2]*a*1.6}
+  fwGeo.attributes.position.needsUpdate=true;fwGeo.attributes.color.needsUpdate=true};
 
 // ---------- post ----------
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
@@ -346,10 +382,14 @@ function makeAudio(){const AC=window.AudioContext||window.webkitAudioContext;if(
     kiss(){const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(1800,t+.09);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(master);o.start(t);o.stop(t+.2);this.chime()},
     eng(on,sp){eo.frequency.setTargetAtTime(32+sp*14,c.currentTime,.2);eg.gain.setTargetAtTime(on?.035:0,c.currentTime,.5)},
     giggle(){const t0=c.currentTime;[0,1,2,3,4].forEach(i=>{const a=t0+i*.11,o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.setValueAtTime(760-i*45,a);o.frequency.exponentialRampToValueAtTime(560-i*45,a+.08);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.05,a+.01);g.gain.exponentialRampToValueAtTime(.0001,a+.09);o.connect(g);g.connect(master);o.start(a);o.stop(a+.1)})},
+    boom(v,big){const t0=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(90,t0);o.frequency.exponentialRampToValueAtTime(35,t0+.5);g.gain.setValueAtTime(.35*v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.7);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+.8);
+      const s=c.createBufferSource(),f=c.createBiquadFilter(),gn=c.createGain();s.buffer=nb;f.type="lowpass";f.frequency.value=big?1400:900;gn.gain.setValueAtTime(.4*v,t0);gn.gain.exponentialRampToValueAtTime(.0001,t0+(big?1.6:1.1));s.connect(f);f.connect(gn);gn.connect(master);s.start(t0);s.stop(t0+1.7);
+      for(let i=0;i<(big?40:18);i++){const a=t0+.3+Math.random()*(big?1.6:1),s2=c.createBufferSource(),f2=c.createBiquadFilter(),g2=c.createGain();s2.buffer=nb;f2.type="highpass";f2.frequency.value=3000+Math.random()*3000;g2.gain.setValueAtTime(.06*v,a);g2.gain.exponentialRampToValueAtTime(.0001,a+.03);s2.connect(f2);f2.connect(g2);g2.connect(master);s2.start(a,Math.random()*.5);s2.stop(a+.05)}},
+    whistle(){const t0=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(700,t0);o.frequency.exponentialRampToValueAtTime(2000,t0+.9);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.025,t0+.1);g.gain.linearRampToValueAtTime(0,t0+.9);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+1)},
     mute(){muted=!muted;master.gain.setTargetAtTime(muted?0:.85,c.currentTime,.05);return muted},resume(){c.resume()}}}
 
 // ---------- captions ----------
-const lines=["Coffee dates, our favourite kind","You drive, I hold the coffees","Your Americano, my Cafe Mocha, zero plans","Your head on my shoulder is my favourite place","The fairy lights are pretty. You're prettier.","Let's stay parked here a little longer"];
+const lines=["Last coffee date of 2026","Different cities tonight, same coffee date","Your Americano, my Cafe Mocha, zero plans","You drive, I hold the coffees","The fairy lights are pretty. You're prettier.","Psst... tap Surprise"];
 let li=0,capT;const capEl=$("cap");
 const typeCap=s=>{clearTimeout(capT);let i=0;const st=()=>{capEl.textContent=s.slice(0,++i);if(i<s.length)capT=setTimeout(st,38)};st()};
 const nextCap=()=>{typeCap(lines[li++%lines.length])};
@@ -381,7 +421,15 @@ $("cheers").onclick=()=>seq([[0,()=>{freeHands();set({herLx:-1.55,herLz:.42,himR
 $("laugh").onclick=()=>seq([[0,()=>{laughUntil=t+2.8;set({herHeadX:-.15,himHeadX:-.15});A?.giggle();clearTimeout(capT);capEl.textContent=""}],[2900,()=>{resetAll();exReset()}]],true);
 $("drive").onclick=e=>{driving=!driving;e.target.textContent=driving?"Park":"Drive";headL.forEach(s=>s.intensity=driving?60:0);headMat.emissiveIntensity=driving?2.2:.9;typeCap(driving?"You drive, I'm in charge of snacks and songs":"Parked under the fairy lights again")};
 $("cam").onclick=()=>{cv_i=(cv_i+1)%camViews.length;goCam(cv_i)};
-$("wish").onclick=()=>{for(let i=0;i<3;i++)setTimeout(shoot,i*280);A?.chime();ex("her",{e:"c"});ex("him",{e:"c"});setTimeout(exReset,2500);typeCap(["Wish: more nights like this one","Wish: a road trip to the mountains, just us","Wish: another coffee date soon"][Math.random()*3|0])};
+let surprising=false;
+$("surprise").onclick=()=>{clearSeq();surprising=true;freeHands();
+  const tg=new THREE.Vector3(0,6.5,-20),k=fit();camGoal={p:new THREE.Vector3(0,4,14).sub(tg).multiplyScalar(k).add(tg),t:tg};
+  seq([[0,()=>{set({herHeadX:-.35,himHeadX:-.35,herHeadY:.05,himHeadY:-.05});ex("her",{e:"c",m:"laugh",b:2});ex("him",{e:"c",m:"smile",b:1});clearTimeout(capT);capEl.textContent=""}],
+    [900,()=>launch(-14,-55,20)],[350,()=>launch(13,-50,23)],[400,()=>launch(-4,-60,27)],[350,()=>launch(18,-58,18)],[300,()=>launch(-20,-52,25)],[400,()=>launch(6,-48,21)],
+    [900,()=>launch(0,-45,24,{text:true,v:30})],
+    [1100,()=>{ex("her",{e:"h",m:"laugh",b:2});ex("him",{e:"h",m:"laugh",b:2});typeCap("Happy New Year, Div! Here's to 2027");[0,1,2,3,4].forEach(i=>timers.push(setTimeout(()=>launch((Math.random()-.5)*48,-60,14+Math.random()*8),900+i*500)))}],
+    [3600,()=>{resetAll();set({herHeadX:-.2,himHeadX:-.2});ex("her",{e:"R",m:"smile",b:2});ex("him",{e:"L",m:"smile",b:1});A?.clink();const p=new THREE.Vector3();herCup.getWorldPosition(p);p.y+=.6;burst(p,14)}],
+    [3500,()=>{resetAll();exReset();surprising=false}]],true)};
 $("note").onclick=()=>$("letter").classList.remove("hide");
 $("close").onclick=()=>$("letter").classList.add("hide");
 $("snd").onclick=e=>{if(A)e.target.textContent=A.mute()?"Sound off":"Sound on"};
@@ -428,6 +476,8 @@ function tick(){
   for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];h.life+=dt;h.s.position.addScaledVector(h.v,dt);h.v.y-=dt*.4;h.s.material.opacity=1-h.life/h.max;if(h.life>h.max){scene.remove(h.s);hearts.splice(i,1)}}
   for(let i=shoots.length-1;i>=0;i--){const s=shoots[i];s.life+=dt;s.m.position.x-=dt*90;s.m.position.y-=dt*42;s.m.material.opacity=1-s.life/1.4;if(s.life>1.4){scene.remove(s.m);shoots.splice(i,1)}}
   if(Math.random()<dt*.06)shoot();
+  if(started&&!surprising&&Math.random()<dt/12)launch((Math.random()-.5)*70,-75,16+Math.random()*10,{quiet:true,n:140});
+  updFW(dt);
   if(camGoal){camera.position.lerp(camGoal.p,Math.min(1,dt*1.6));controls.target.lerp(camGoal.t,Math.min(1,dt*1.6));if(camera.position.distanceTo(camGoal.p)<.05)camGoal=null}
   else if(!started){camera.position.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.05)}
   controls.update();composer.render();requestAnimationFrame(tick);
